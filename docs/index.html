@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SolSector Pulse — Solana Narrative Rotation & Weekly Research Engine</title>
+  <style>
+    :root { --bg:#080c14; --card:#101725; --card2:#162033; --border:#23314c; --text:#eaf0f9; --muted:#91a4c4; --green:#10b981; --red:#ef4444; --purple:#8b5cf6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at 80% 0%, #1c1336 0%, var(--bg) 45%); color:var(--text); min-height:100vh; }
+    .wrap { max-width:1140px; margin:0 auto; padding:24px 18px 64px; }
+    body.embed .wrap { padding:12px; }
+    body.embed .hide-embed { display:none !important; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#8b5cf6,#ec4899); display:grid; place-items:center; font-weight:800; color:#fff; }
+    h1 { margin:0; font-size:20px; }
+    .sub { font-size:13px; color:var(--muted); margin-top:2px; }
+    .btn { background:linear-gradient(135deg,var(--purple),#4f46e5); color:#fff; border:0; border-radius:10px; padding:9px 14px; font-weight:600; font-size:13px; cursor:pointer; text-decoration:none; }
+    .btn-ghost { background:var(--card2); border:1px solid var(--border); color:var(--text); }
+    .btn-green { background:linear-gradient(135deg,#059669,#10b981); color:#04140d; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    .label { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+    .val { font-size:22px; font-weight:800; }
+    .small { font-size:12px; color:var(--muted); margin-top:4px; }
+    .pos { color:#34d399; font-weight:700; }
+    .neg { color:#f87171; font-weight:700; }
+    .bar-row { display:grid; grid-template-columns:130px 1fr 90px 85px; gap:10px; align-items:center; margin-bottom:10px; font-size:13px; }
+    .track { height:14px; background:#1c273e; border-radius:999px; overflow:hidden; position:relative; }
+    .fill { height:100%; border-radius:999px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--border); }
+    th { font-size:11px; text-transform:uppercase; color:var(--muted); }
+    pre.note { background:#0b111d; border:1px solid var(--border); border-radius:12px; padding:14px; white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; line-height:1.55; color:#d7e3f4; margin:0; max-height:360px; overflow:auto; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:6px; }
+    .row-between { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .status { font-size:12px; color:#34d399; margin-bottom:14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hide-embed">
+      <div class="brand">
+        <div class="logo">SP</div>
+        <div>
+          <h1>SolSector Pulse — Solana Narrative Rotation Tracker</h1>
+          <div class="sub">Live 7-Day Market-Share Shifts, Relative Strength vs SOL, Auto-Written Weekly Note &amp; Embeddable Charts · CoinGecko API</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnWallet" class="btn">Connect Phantom Wallet</button>
+        <button id="btnEmbed" class="btn btn-ghost">Copy Embed &lt;iframe&gt;</button>
+        <a class="btn btn-ghost" href="https://github.com/BAESY2/sol-sector-pulse" target="_blank">GitHub Repo</a>
+      </div>
+    </header>
+
+    <div id="status" class="status">Loading live Solana sector market caps &amp; 7-day rotation from CoinGecko API...</div>
+
+    <div class="grid hide-embed">
+      <div class="card"><div class="label">SOL Benchmark</div><div id="kSol" class="val">-</div><div id="kSolSub" class="small">-</div></div>
+      <div class="card"><div class="label">Tracked Solana Sector MCap</div><div id="kTotal" class="val">-</div><div class="small">5 core narratives · Live CoinGecko</div></div>
+      <div class="card"><div class="label">Top 7d Share Gainer</div><div id="kGain" class="val pos">-</div><div id="kGainSub" class="small">-</div></div>
+      <div class="card"><div class="label">Sharpest 7d Outflow</div><div id="kLose" class="val neg">-</div><div id="kLoseSub" class="small">-</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="row-between" style="margin-bottom:12px;">
+        <div class="label" style="margin:0;">Solana Narrative Rotation — Live Market Share &amp; 7-Day Basis-Point Shift</div>
+        <button id="btnRefresh" class="btn btn-ghost hide-embed" style="padding:5px 10px;font-size:12px;">Refresh Live Data</button>
+      </div>
+      <div id="rotationBars"></div>
+    </div>
+
+    <div class="grid hide-embed" style="grid-template-columns:1.25fr 1fr;">
+      <div class="card">
+        <div class="label">Sector Performance &amp; Capital Velocity Table</div>
+        <table>
+          <thead><tr><th>Sector</th><th>MCap</th><th>Share</th><th>7d Shift</th><th>7d Perf</th><th>vs SOL</th><th>Leader</th></tr></thead>
+          <tbody id="secRows"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div class="label" style="margin:0;">Auto-Written Weekly Research Note (Grounded in CoinGecko)</div>
+          <button id="btnCopyNote" class="btn btn-green" style="padding:6px 11px;font-size:12px;">Copy Markdown</button>
+        </div>
+        <pre id="noteBox" class="note">Generating grounded weekly note...</pre>
+      </div>
+    </div>
+
+    <div class="card hide-embed" style="margin-top:16px;">
+      <div class="label">Top Solana Sector Constituents (Live 7-Day Sparklines &amp; Relative Strength vs SOL)</div>
+      <table>
+        <thead><tr><th>Token</th><th>Sector</th><th>Price</th><th>Market Cap</th><th>24h</th><th>7d</th><th>vs SOL (7d)</th><th>7d Trend</th></tr></thead>
+        <tbody id="tokenRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");
+
+    const SECTORS = [
+      { id: "defi", name: "DeFi & DEX", color: "#10b981", ids: ["jupiter-exchange-solana", "raydium", "orca", "jito-governance-token", "kamino", "drift-protocol"] },
+      { id: "depin", name: "DePIN & Infra", color: "#3b82f6", ids: ["render-token", "helium", "hivemapper", "nosana", "pyth-network", "wormhole"] },
+      { id: "ai", name: "AI & Agents", color: "#8b5cf6", ids: ["grass", "io", "griffain", "ai16z", "goatseus-maximus", "zerebro"] },
+      { id: "meme", name: "Memecoins", color: "#f59e0b", ids: ["bonk", "dogwifcoin", "pudgy-penguins", "popcat", "cat-in-a-dogs-world", "fartcoin"] },
+      { id: "rwa_lst", name: "LST & RWA", color: "#ec4899", ids: ["jito-staked-sol", "marinade-staked-sol", "ondo-finance"] },
+    ];
+    const $ = (id) => document.getElementById(id);
+    const fmtUsd = (n) => (n >= 1e9 ? "$" + (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? "$" + (n / 1e6).toFixed(1) + "M" : "$" + Math.round(n).toLocaleString());
+    const fmtP = (p) => (p < 0.01 ? "$" + p.toPrecision(4) : "$" + p.toFixed(3));
+
+    function sparkSvg(arr, color) {
+      if (!arr || arr.length < 2) return "";
+      const step = Math.max(1, Math.floor(arr.length / 28));
+      const pts = arr.filter((_, i) => i % step === 0);
+      const min = Math.min(...pts), max = Math.max(...pts), span = max - min || 1;
+      const d = pts.map((v, i) => `${((i / (pts.length - 1)) * 90).toFixed(1)},${(22 - ((v - min) / span) * 18).toFixed(1)}`).join(" ");
+      return `<svg width="92" height="24" viewBox="0 0 92 24"><polyline fill="none" stroke="${color}" stroke-width="1.8" points="${d}"/></svg>`;
+    }
+
+    let lastMarkdown = "";
+
+    async function load() {
+      $("status").textContent = "Fetching live CoinGecko Solana sector data...";
+      const allIds = ["solana", ...new Set(SECTORS.flatMap((s) => s.ids))];
+      const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${allIds.join(",")}&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=24h,7d`;
+      try {
+        const coins = await fetch(url).then((r) => { if (!r.ok) throw new Error("CoinGecko HTTP " + r.status); return r.json(); });
+        const byId = new Map(coins.map((c) => [c.id, c]));
+        const sol = byId.get("solana") || { current_price: 0, price_change_percentage_24h: 0, price_change_percentage_7d_in_currency: 0 };
+        const sol7d = Number(sol.price_change_percentage_7d_in_currency || 0);
+        const sol24 = Number(sol.price_change_percentage_24h || 0);
+
+        const raw = SECTORS.map((sec) => {
+          const mems = sec.ids.map((id) => byId.get(id)).filter((c) => c && c.market_cap > 0);
+          let mNow = 0, mPrev = 0, vol = 0;
+          const items = mems.map((c) => {
+            const mc = Number(c.market_cap || 0), c7 = Number(c.price_change_percentage_7d_in_currency || 0), c24 = Number(c.price_change_percentage_24h || 0);
+            mNow += mc; mPrev += c7 > -99 ? mc / (1 + c7 / 100) : mc; vol += Number(c.total_volume || 0);
+            return { symbol: c.symbol.toUpperCase(), name: c.name, price: c.current_price, mcap: mc, c24, c7, rel: c7 - sol7d, spark: c.sparkline_in_7d?.price || [], sector: sec.name, color: sec.color };
+          }).sort((a, b) => b.c7 - a.c7);
+          const chg7 = mPrev > 0 ? ((mNow - mPrev) / mPrev) * 100 : 0;
+          return { ...sec, mNow, mPrev, vol, chg7, rel: chg7 - sol7d, turnover: mNow > 0 ? (vol / mNow) * 100 : 0, leader: items[0], items };
+        }).filter((s) => s.items.length > 0);
+
+        const totNow = raw.reduce((a, s) => a + s.mNow, 0), totPrev = raw.reduce((a, s) => a + s.mPrev, 0);
+        const sectors = raw.map((s) => {
+          const shNow = (s.mNow / totNow) * 100, shPrev = (s.mPrev / totPrev) * 100;
+          return { ...s, shNow, bps: Math.round((shNow - shPrev) * 100) };
+        }).sort((a, b) => b.bps - a.bps);
+
+        $("kSol").textContent = `$${Number(sol.current_price).toFixed(2)}`;
+        $("kSolSub").textContent = `24h: ${sol24 >= 0 ? "+" : ""}${sol24.toFixed(1)}% · 7d: ${sol7d >= 0 ? "+" : ""}${sol7d.toFixed(1)}%`;
+        $("kTotal").textContent = fmtUsd(totNow);
+        const g = sectors[0], l = sectors[sectors.length - 1];
+        $("kGain").textContent = `${g.name} (${g.bps >= 0 ? "+" : ""}${g.bps} bps)`;
+        $("kGainSub").textContent = `7d: ${g.chg7 >= 0 ? "+" : ""}${g.chg7.toFixed(1)}% (${g.rel >= 0 ? "+" : ""}${g.rel.toFixed(1)}% vs SOL)`;
+        $("kLose").textContent = `${l.name} (${l.bps >= 0 ? "+" : ""}${l.bps} bps)`;
+        $("kLoseSub").textContent = `7d: ${l.chg7 >= 0 ? "+" : ""}${l.chg7.toFixed(1)}% (${l.rel >= 0 ? "+" : ""}${l.rel.toFixed(1)}% vs SOL)`;
+
+        $("rotationBars").innerHTML = sectors.map((s) => `
+          <div class="bar-row">
+            <div><span class="dot" style="background:${s.color}"></span><strong>${s.name}</strong></div>
+            <div class="track"><div class="fill" style="width:${Math.max(4, s.shNow).toFixed(1)}%;background:${s.color}"></div></div>
+            <div style="text-align:right;font-weight:700;">${s.shNow.toFixed(1)}% share</div>
+            <div style="text-align:right;" class="${s.bps >= 0 ? "pos" : "neg"}">${s.bps >= 0 ? "+" : ""}${s.bps} bps</div>
+          </div>`).join("");
+
+        $("secRows").innerHTML = sectors.map((s) => `
+          <tr>
+            <td><span class="dot" style="background:${s.color}"></span><strong>${s.name}</strong></td>
+            <td>${fmtUsd(s.mNow)}</td>
+            <td>${s.shNow.toFixed(1)}%</td>
+            <td class="${s.bps >= 0 ? "pos" : "neg"}">${s.bps >= 0 ? "+" : ""}${s.bps} bps</td>
+            <td class="${s.chg7 >= 0 ? "pos" : "neg"}">${s.chg7 >= 0 ? "+" : ""}${s.chg7.toFixed(1)}%</td>
+            <td class="${s.rel >= 0 ? "pos" : "neg"}">${s.rel >= 0 ? "+" : ""}${s.rel.toFixed(1)}%</td>
+            <td>$${s.leader?.symbol || "-"}</td>
+          </tr>`).join("");
+
+        const allToks = sectors.flatMap((s) => s.items).sort((a, b) => b.mcap - a.mcap).slice(0, 14);
+        $("tokenRows").innerHTML = allToks.map((t) => `
+          <tr>
+            <td><strong>$${t.symbol}</strong> <span class="small">${t.name}</span></td>
+            <td><span class="dot" style="background:${t.color}"></span>${t.sector}</td>
+            <td>${fmtP(t.price)}</td>
+            <td>${fmtUsd(t.mcap)}</td>
+            <td class="${t.c24 >= 0 ? "pos" : "neg"}">${t.c24 >= 0 ? "+" : ""}${t.c24.toFixed(1)}%</td>
+            <td class="${t.c7 >= 0 ? "pos" : "neg"}">${t.c7 >= 0 ? "+" : ""}${t.c7.toFixed(1)}%</td>
+            <td class="${t.rel >= 0 ? "pos" : "neg"}">${t.rel >= 0 ? "+" : ""}${t.rel.toFixed(1)}%</td>
+            <td>${sparkSvg(t.spark, t.c7 >= 0 ? "#10b981" : "#ef4444")}</td>
+          </tr>`).join("");
+
+        const vel = [...sectors].sort((a, b) => b.turnover - a.turnover)[0];
+        lastMarkdown = [
+          `# Solana Narrative Rotation — Weekly Data Note (${new Date().toISOString().slice(0, 10)})`,
+          ``,
+          `**Benchmark:** SOL trades at **$${Number(sol.current_price).toFixed(2)}** (${sol24 >= 0 ? "+" : ""}${sol24.toFixed(1)}% 24h | ${sol7d >= 0 ? "+" : ""}${sol7d.toFixed(1)}% 7d). Total tracked Solana sector market cap: **${fmtUsd(totNow)}**.`,
+          ``,
+          `- **Top Market-Share Gainer:** **${g.name}** (${g.bps >= 0 ? "+" : ""}${g.bps} bps WoW to ${g.shNow.toFixed(1)}% share; 7d ${g.chg7 >= 0 ? "+" : ""}${g.chg7.toFixed(1)}%, **${g.rel >= 0 ? "+" : ""}${g.rel.toFixed(1)}% vs SOL**). Leader: **$${g.leader?.symbol}**.`,
+          `- **Sharpest Outflow:** **${l.name}** (${l.bps >= 0 ? "+" : ""}${l.bps} bps WoW to ${l.shNow.toFixed(1)}% share; 7d ${l.chg7 >= 0 ? "+" : ""}${l.chg7.toFixed(1)}%).`,
+          `- **Highest Capital Velocity:** **${vel.name}** (${vel.turnover.toFixed(1)}% 24h Vol/MCap ratio).`,
+          ``,
+          `| Sector | MCap | Share | 7d Shift | 7d Perf | Rel vs SOL |`,
+          `|---|---:|---:|---:|---:|---:|`,
+          ...sectors.map((s) => `| ${s.name} | ${fmtUsd(s.mNow)} | ${s.shNow.toFixed(1)}% | ${s.bps >= 0 ? "+" : ""}${s.bps} bps | ${s.chg7 >= 0 ? "+" : ""}${s.chg7.toFixed(1)}% | ${s.rel >= 0 ? "+" : ""}${s.rel.toFixed(1)}% |`),
+          ``,
+          `_Live interactive chart & source: https://baesy2.github.io/sol-sector-pulse/_`,
+        ].join("\n");
+        $("noteBox").textContent = lastMarkdown;
+        $("status").textContent = `Live CoinGecko snapshot verified at ${new Date().toLocaleTimeString()} · ${allToks.length} Solana tokens across ${sectors.length} narratives`;
+      } catch (e) {
+        $("status").style.color = "#f87171";
+        $("status").textContent = "Error loading CoinGecko data: " + e.message;
+      }
+    }
+
+    $("btnRefresh").onclick = load;
+    $("btnCopyNote").onclick = () => { navigator.clipboard?.writeText(lastMarkdown); $("btnCopyNote").textContent = "Copied!"; setTimeout(() => ($("btnCopyNote").textContent = "Copy Markdown"), 1800); };
+    $("btnEmbed").onclick = () => {
+      const code = `<iframe src="https://baesy2.github.io/sol-sector-pulse/?embed=1" width="100%" height="260" style="border:0;border-radius:14px;"></iframe>`;
+      navigator.clipboard?.writeText(code); $("btnEmbed").textContent = "Copied <iframe>!"; setTimeout(() => ($("btnEmbed").textContent = "Copy Embed <iframe>"), 2000);
+    };
+    $("btnWallet").onclick = async () => {
+      const p = window.solana || window.phantom?.solana;
+      if (!p) return alert("Install Phantom Wallet (https://phantom.app) to connect.");
+      const r = await p.connect(); const a = r.publicKey.toString();
+      $("btnWallet").textContent = a.slice(0, 4) + "..." + a.slice(-4);
+    };
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "sol-sector-pulse",
+  "version": "1.0.0",
+  "description": "SolSector Pulse — Solana Narrative Rotation Tracker, 7-Day Market-Share Shifts, Auto-Written Weekly Research Note & Embeddable Writer Charts powered by CoinGecko API",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/rotation.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
