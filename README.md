@@ -17,3 +17,6 @@ Built for **CoinGecko × Superteam Long Tail Hackathon — Analytics, Data & Med
 ```bash
 npm test  # Unit math verification + live CoinGecko Solana Markets API test
 ```
+
+---
+**More from the author:** [ZEC Route — non-custodial Zcash swaps](https://zecroute.com) · [ZecPocket — non-custodial ZEC wallet](https://zecpocket.com)
